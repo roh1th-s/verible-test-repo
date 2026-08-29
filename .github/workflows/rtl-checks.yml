@@ -1,6 +1,6 @@
 name: RTL checks
-on:
-  pull_request:
+on:  
+  pull_request_target:
   push:
     branches:
       - main
@@ -11,7 +11,10 @@ jobs:
     outputs:
       files: ${{ steps.resolve.outputs.files }}
     steps:
-      - uses: actions/checkout@master
+      - uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: 'true'
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Resolve files (apply .veribleignore)
         id: resolve
@@ -63,22 +66,36 @@ jobs:
 
   format:
     needs: resolve-files
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest    
+    permissions:
+      checks: write
+      contents: read
+      pull-requests: write
     steps:
-      - uses: actions/checkout@master
+      - uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: 'true'
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: chipsalliance/verible-formatter-action@main
         with:
           files: ${{ needs.resolve-files.outputs.files }}
           parameters: |
-            --indentation-spaces 4
-            --column-limit 120
+            --indentation_spaces 8
+            --column_limit 120
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
   lint:
     needs: resolve-files
     runs-on: ubuntu-latest
+    permissions:
+      checks: write
+      contents: read
+      pull-requests: write
     steps:
-      - uses: actions/checkout@master
+      - uses: actions/checkout@v7
+        with:
+          allow-unsafe-pr-checkout: 'true'
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: chipsalliance/verible-linter-action@main
         with:
           config_file: 'verible-lint.rules'
