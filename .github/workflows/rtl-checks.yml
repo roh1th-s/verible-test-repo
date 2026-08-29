@@ -79,7 +79,7 @@ jobs:
       - uses: chipsalliance/verible-formatter-action@main
         with:
           files: ${{ needs.resolve-files.outputs.files }}
-          parameters: |
+          parameters:
             --indentation_spaces 8
             --column_limit 120
           github_token: ${{ secrets.GITHUB_TOKEN }}
