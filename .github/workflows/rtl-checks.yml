@@ -58,9 +58,10 @@ jobs:
 
           echo "Kept ${#kept[@]} of ${#candidates[@]} candidate files"
 
+          files_str="${kept[*]}"
           {
             echo "files<<VERIBLE_FILES_EOF"
-            printf '%s\n' "${kept[@]}"
+            echo "$files_str"
             echo "VERIBLE_FILES_EOF"
           } >> "$GITHUB_OUTPUT"
 
