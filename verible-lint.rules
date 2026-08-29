@@ -1,0 +1,68 @@
+# ============================================================
+# Formatting
+# ============================================================
+
++line-length=length:120
++no-tabs
++no-trailing-spaces
++posix-eof
+
+
+# ============================================================
+# File / Module Structure
+# ============================================================
+
++module-filename
++one-module-per-file
++module-begin-block
+
+
+# ============================================================
+# Module Instantiation
+# ============================================================
+
++module-parameter
++module-port
+
+
+# ============================================================
+# Logic
+# ============================================================
+
++case-missing-default
++always-comb-blocking
++always-ff-non-blocking
+
+
+# ============================================================
+# Code Quality / Safety
+# ============================================================
+
++truncated-numeric-literal
++suggest-parentheses
++suspicious-semicolon
+
+
+# ============================================================
+# Project-specific exceptions
+# ============================================================
+
+# Project style allows always @(*) in existing RTL.
+-always-comb
+
+# Existing project naming contains mixed/uppercase names such as
+# CORE_ADDR and UART_load_done.
+-signal-name-style
+
+# No strict _i/_o suffix convention.
+-port-name-suffix
+
+# No strict _q/_d naming convention for flip-flops.
+-dff-name-style
+
+# Existing RTL uses uppercase localparams/state names.
+-parameter-name-style
+
+# Single-statement if/else bodies should not require begin/end.
+# always blocks should.
++explicit-begin="if_enable:false;else_enable:false;always_enable:true"

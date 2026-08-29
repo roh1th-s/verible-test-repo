@@ -1,0 +1,89 @@
+name: RTL checks
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  resolve-files:
+    runs-on: ubuntu-latest
+    outputs:
+      files: ${{ steps.resolve.outputs.files }}
+    steps:
+      - uses: actions/checkout@master
+
+      - name: Resolve files (apply .veribleignore)
+        id: resolve
+        shell: bash
+        run: |
+          set -e
+          shopt -s nullglob globstar
+
+          # 1. Candidate files
+          candidates=(RTL/**/*.v RTL/**/*.sv TB/**/*.v TB/**/*.sv)
+
+          # 2. Load glob patterns from .veribleignore (# comments, blank lines ignored)
+          ignore_patterns=()
+          if [[ -f .veribleignore ]]; then
+            while IFS= read -r line; do
+              # Strip comments
+              line="${line%%#*}"
+
+              # Strip leading / trailing whitespace
+              line="$(echo "$line" | xargs)"
+
+              # Skip empty lines after the above stripping
+              [[ -z "$line" ]] && continue
+
+              ignore_patterns+=("$line")
+            done < .veribleignore
+          fi
+
+          # 3. Filter
+          kept=()
+          for f in "${candidates[@]}"; do
+            # Check if file exists
+            [[ -f "$f" ]] || continue
+            ignored=false
+            for pat in "${ignore_patterns[@]}"; do
+              # Use bash glob matching to check if the file matches the ignore pattern
+              [[ "$f" == $pat ]] && { ignored=true; break; }
+            done
+            $ignored || kept+=("$f")
+          done
+
+          echo "Kept ${#kept[@]} of ${#candidates[@]} candidate files"
+
+          {
+            echo "files<<VERIBLE_FILES_EOF"
+            printf '%s\n' "${kept[@]}"
+            echo "VERIBLE_FILES_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+  format:
+    needs: resolve-files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@master
+      - uses: chipsalliance/verible-formatter-action@main
+        with:
+          files: ${{ needs.resolve-files.outputs.files }}
+          parameters: |
+            --indentation-spaces 4
+            --column-limit 120
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+  lint:
+    needs: resolve-files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@master
+      - uses: chipsalliance/verible-linter-action@main
+        with:
+          config_file: 'verible-lint.rules'
+          paths: ${{ needs.resolve-files.outputs.files }}
+          extensions: |
+            .sv
+            .v
+          github_token: ${{ secrets.GITHUB_TOKEN }}

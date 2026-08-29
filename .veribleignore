@@ -1,0 +1,32 @@
+# .veribleignore file
+# wildcard * patterns here are purely string based and not pathname based
+
+# SRAM Controller stuff
+
+RTL/SRAM_Controller/UART_Loader_Subsystem/uart_rx_subsystem/uart_rx_fifo_wrapper/fifo/fifo.sv
+RTL/SRAM_Controller/UART_Loader_Subsystem/uart_rx_subsystem/uart_rx_fifo_wrapper/fifo/fifo_ctrl.sv
+RTL/SRAM_Controller/UART_Loader_Subsystem/uart_rx_subsystem/uart_rx_fifo_wrapper/fifo/fifo_mem.sv
+RTL/SRAM_Controller/UART_Loader_Subsystem/uart_rx_subsystem/uart_rx_fifo_wrapper/uart_rx.sv
+RTL/SRAM_Controller/UART_Loader_Subsystem/uart_rx_subsystem/uart_rx_fifo_wrapper/uart_rx_fifo_wrapper.sv
+
+# SRAM_Wrapper
+
+RTL/SRAM_Wrapper/SPRAM_1024x36.v
+RTL/SRAM_Wrapper/SPRAM_2048x36.v
+
+# SoC UART Subsystem
+RTL/soc_uart_subsystem/uart_top/*.v
+
+# Flash controller 
+
+RTL/qflexpress_subsystem/qflexpress.v
+
+# Core
+
+RTL/picorv32.v
+
+# Flash Modules:
+
+TB/W25Q16JV.v
+TB/s25fl032p.v
+TB/s25fl128s.v
