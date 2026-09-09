@@ -9,28 +9,26 @@
 // is connected to the UART core receive pin.
 //////////////////////////////////////////////////////////////////////////////////
 
-module soc_uart_rx_input_synchronizer
-(
-	input  wire clk,
-	input  wire srx_pad_i,
-	output wire srx_sync_2
+module soc_uart_rx_input_synchronizer (
+    input  wire clk,
+    input  wire srx_pad_i,
+    output wire srx_sync_2
 );
 
-//----------------------------------//
-// Intermediate internal signals
-//----------------------------------//
-reg srx_sync_1;
-reg srx_sync_2_reg;
+        //----------------------------------//
+        // Intermediate internal signals
+        //----------------------------------//
+        reg srx_sync_1;
+        reg srx_sync_2_reg;
 
-//----------------------------------//
-// RX input synchronization logic
-//----------------------------------//
-always @(posedge clk)
-begin
-	srx_sync_1 <= srx_pad_i;
-	srx_sync_2_reg <= srx_sync_1;
-end
+        //----------------------------------//
+        // RX input synchronization logic
+        //----------------------------------//
+        always @(posedge clk) begin
+                srx_sync_1 <= srx_pad_i;
+                srx_sync_2_reg <= srx_sync_1;
+        end
 
-assign srx_sync_2 = srx_sync_2_reg;
+        assign srx_sync_2 = srx_sync_2_reg;
 
 endmodule

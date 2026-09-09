@@ -34,4 +34,4 @@
 // Uncomment for FPGA BOARD Run
 // `define FOR_FPGA_BOARD
 
-`endif // GLOBAL_DEFINES_V
+`endif  // GLOBAL_DEFINES_V

@@ -19,54 +19,54 @@
 // `include "global_defines.v"
 
 module SRAM_wrapper #(
-        parameter N = 14
-)(
-        input  wire        clk,
-        input  wire        resetn,
-        input  wire        sram_wea,
-        input  wire [31:0] SRAM_WDATA,
-        input  wire        sram_valid, // Active when accessing SRAM address range
-        input  wire [N-1:0]SRAM_ADDR,
+    parameter N = 14
+) (
+    input wire         clk,
+    input wire         resetn,
+    input wire         sram_wea,
+    input wire [ 31:0] SRAM_WDATA,
+    input wire         sram_valid,  // Active when accessing SRAM address range
+    input wire [N-1:0] SRAM_ADDR,
 
-        // SRAM outputs
-        output wire [31:0] SRAM_RDATA
+    // SRAM outputs
+    output wire [31:0] SRAM_RDATA
 );
 
-//----------------------------------//
-// FPGA BRAM instantiation
-//----------------------------------//
+        //----------------------------------//
+        // FPGA BRAM instantiation
+        //----------------------------------//
 `ifdef FOR_FPGA
-blk_mem_gen_1 sram(
-	.clka(clk),
-	.rsta(~resetn),
-	.ena(sram_valid),
-	.wea(sram_wea),
-	.addra(SRAM_ADDR),
-	.dina(SRAM_WDATA),
-	.douta(SRAM_RDATA)
-);
+        blk_mem_gen_1 sram (
+            .clka (clk),
+            .rsta (~resetn),
+            .ena  (sram_valid),
+            .wea  (sram_wea),
+            .addra(SRAM_ADDR),
+            .dina (SRAM_WDATA),
+            .douta(SRAM_RDATA)
+        );
 `endif
 
-//----------------------------------//
-// ASIC SPRAM instantiation
-//----------------------------------//
+        //----------------------------------//
+        // ASIC SPRAM instantiation
+        //----------------------------------//
 
 `ifdef FOR_SPRAM
-wire [35:0] sram_dataout_36;
+        wire [35:0] sram_dataout_36;
 
-SRAM_addr_virtualisation #(
-	.N(N)
-) u_sram_addr_virtualisation (
-	.clk(clk),
-	.sram_wea(sram_wea),
-	.sram_valid(sram_valid),
-	.SRAM_ADDR(SRAM_ADDR),
-	.SRAM_WDATA(SRAM_WDATA),
-	.sram_dataout_36(sram_dataout_36)
-);
+        SRAM_addr_virtualisation #(
+            .N(N)
+        ) u_sram_addr_virtualisation (
+            .clk(clk),
+            .sram_wea(sram_wea),
+            .sram_valid(sram_valid),
+            .SRAM_ADDR(SRAM_ADDR),
+            .SRAM_WDATA(SRAM_WDATA),
+            .sram_dataout_36(sram_dataout_36)
+        );
 
-// Strip parity bits (top 4) and extract 32-bit data.
-assign SRAM_RDATA = sram_dataout_36[31:0];
+        // Strip parity bits (top 4) and extract 32-bit data.
+        assign SRAM_RDATA = sram_dataout_36[31:0];
 
 `endif
 

@@ -13,41 +13,35 @@
 // reset must be released to core.
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-module reset_controller
-(
-	input           clk,
-	input           resetn_core_req, resetn_in, //resetn_in is master reset mapped to external resetn swtich
-	output reg      sync_core_resetn
+module reset_controller (
+    input      clk,
+    input      resetn_core_req,
+    resetn_in,  //resetn_in is master reset mapped to external resetn swtich
+    output reg sync_core_resetn
 );
 
-reg [1:0] sync_rst;
-wire rst_sync_req;
+        reg [1:0] sync_rst;
+        wire rst_sync_req;
 
-/*
+        /*
  * Two-stage synchroniser for resetn_core_req.
  * Brings the asynchronous request into the clk domain safely.
  */
-always @(posedge clk)
-begin
-	if (!resetn_in)
-		sync_rst <= 2'b00;
-        else
-		sync_rst <= {sync_rst[0], resetn_core_req};
-end
+        always @(posedge clk) begin
+                if (!resetn_in) sync_rst <= 2'b00;
+                else sync_rst <= {sync_rst[0], resetn_core_req};
+        end
 
-/*
+        /*
  * Core reset release latch.
  * Holds the core in reset until both POR and the synchronised request go high.
  */
-always @(posedge clk)
-begin
-	if (!resetn_in)
-		sync_core_resetn <= 1'b0;// core held in reset
-        else
-		sync_core_resetn <= sync_core_resetn | rst_sync_req;
-end
+        always @(posedge clk) begin
+                if (!resetn_in) sync_core_resetn <= 1'b0;  // core held in reset
+                else sync_core_resetn <= sync_core_resetn | rst_sync_req;
+        end
 
-// Derive synchronised reset request signal
-assign rst_sync_req = sync_rst[1];
+        // Derive synchronised reset request signal
+        assign rst_sync_req = sync_rst[1];
 
 endmodule

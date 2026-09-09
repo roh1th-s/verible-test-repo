@@ -14,125 +14,100 @@
 // is used to reset the core logic when asserted.
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
-module reset_synch
-#(
-        parameter FF_COUNT = 5
+module reset_synch #(
+    parameter FF_COUNT = 5
 ) (
-        input wire clk,
-        input wire master_resetn,
-        output wire resetn
+    input  wire clk,
+    input  wire master_resetn,
+    output wire resetn
 );
 
-reg q1;
-reg q2;
-reg q3;
-reg q4;
-reg q5;
+        reg q1;
+        reg q2;
+        reg q3;
+        reg q4;
+        reg q5;
 
-generate
-        case(FF_COUNT)
-                2:
-                begin : FF2_reset_synchroniser
-                        always@(posedge clk or negedge master_resetn)
-                        begin
-                                if (!master_resetn)
-                                begin
-                                        q1 <= 1'b0;
-                                        q2 <= 1'b0;
+        generate
+                case (FF_COUNT)
+                        2: begin : FF2_reset_synchroniser
+                                always @(posedge clk or negedge master_resetn) begin
+                                        if (!master_resetn) begin
+                                                q1 <= 1'b0;
+                                                q2 <= 1'b0;
+                                        end else begin
+                                                q1 <= 1'b1;
+                                                q2 <= q1;
+                                        end
                                 end
-                                else
-                                begin
-                                        q1 <= 1'b1;
-                                        q2 <= q1;
-                                end
+                                assign resetn = q2;
                         end
-                        assign resetn = q2;
-                end
 
-                3:
-                begin : FF3_reset_synchroniser
-                        always@(posedge clk or negedge master_resetn)
-                        begin
-                                if (!master_resetn)
-                                begin
-                                        q1 <= 1'b0;
-                                        q2 <= 1'b0;
-                                        q3 <= 1'b0;
+                        3: begin : FF3_reset_synchroniser
+                                always @(posedge clk or negedge master_resetn) begin
+                                        if (!master_resetn) begin
+                                                q1 <= 1'b0;
+                                                q2 <= 1'b0;
+                                                q3 <= 1'b0;
+                                        end else begin
+                                                q1 <= 1'b1;
+                                                q2 <= q1;
+                                                q3 <= q2;
+                                        end
                                 end
-                                else
-                                begin
-                                        q1 <= 1'b1;
-                                        q2 <= q1;
-                                        q3 <= q2;
-                                end
+                                assign resetn = q3;
                         end
-                        assign resetn = q3;
-                end
 
-                4:
-                begin : FF4_reset_synchroniser
-                        always@(posedge clk or negedge master_resetn)
-                        begin
-                                if (!master_resetn)
-                                begin
-                                        q1 <= 1'b0;
-                                        q2 <= 1'b0;
-                                        q3 <= 1'b0;
-                                        q4 <= 1'b0;
+                        4: begin : FF4_reset_synchroniser
+                                always @(posedge clk or negedge master_resetn) begin
+                                        if (!master_resetn) begin
+                                                q1 <= 1'b0;
+                                                q2 <= 1'b0;
+                                                q3 <= 1'b0;
+                                                q4 <= 1'b0;
+                                        end else begin
+                                                q1 <= 1'b1;
+                                                q2 <= q1;
+                                                q3 <= q2;
+                                                q4 <= q3;
+                                        end
                                 end
-                                else
-                                begin
-                                        q1 <= 1'b1;
-                                        q2 <= q1;
-                                        q3 <= q2;
-                                        q4 <= q3;
-                                end
+                                assign resetn = q4;
                         end
-                        assign resetn = q4;
-                end
 
-                5:
-                begin : FF5_reset_synchroniser
-                        always@(posedge clk or negedge master_resetn)
-                        begin
-                                if (!master_resetn)
-                                begin
-                                        q1 <= 1'b0;
-                                        q2 <= 1'b0;
-                                        q3 <= 1'b0;
-                                        q4 <= 1'b0;
-                                        q5 <= 1'b0;
+                        5: begin : FF5_reset_synchroniser
+                                always @(posedge clk or negedge master_resetn) begin
+                                        if (!master_resetn) begin
+                                                q1 <= 1'b0;
+                                                q2 <= 1'b0;
+                                                q3 <= 1'b0;
+                                                q4 <= 1'b0;
+                                                q5 <= 1'b0;
+                                        end else begin
+                                                q1 <= 1'b1;
+                                                q2 <= q1;
+                                                q3 <= q2;
+                                                q4 <= q3;
+                                                q5 <= q4;
+                                        end
                                 end
-                                else
-                                begin
-                                        q1 <= 1'b1;
-                                        q2 <= q1;
-                                        q3 <= q2;
-                                        q4 <= q3;
-                                        q5 <= q4;
-                                end
+                                assign resetn = q5;
                         end
-                        assign resetn = q5;
-                end
 
-                default:
-                begin : Default_FF_reset_synchroniser
-                        always@(posedge clk or negedge master_resetn)
-                        begin
-                                if (!master_resetn)
-                                begin
-                                        q1 <= 1'b0;
-                                        q2 <= 1'b0;
+                        default:
+                        begin : Default_FF_reset_synchroniser
+                                always @(posedge clk or negedge master_resetn) begin
+                                        if (!master_resetn) begin
+                                                q1 <= 1'b0;
+                                                q2 <= 1'b0;
+                                        end else begin
+                                                q1 <= 1'b1;
+                                                q2 <= q1;
+                                        end
                                 end
-                                else
-                                begin
-                                        q1 <= 1'b1;
-                                        q2 <= q1;
-                                end
+                                assign resetn = q2;
                         end
-                        assign resetn = q2;
-                end
-        endcase
-endgenerate
+                endcase
+        endgenerate
 
 endmodule

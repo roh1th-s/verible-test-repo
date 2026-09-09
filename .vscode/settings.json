@@ -10,5 +10,10 @@
 	"[systemverilog]": {
 		"editor.tabSize": 8,
 		"editor.insertSpaces": false
-	}
+	},
+	"verible.arguments": [
+		"--column_limit=120",
+		"--indentation_spaces=8",
+		"--rules_config_search"
+	]
 }

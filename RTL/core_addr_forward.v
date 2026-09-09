@@ -180,12 +180,12 @@ end
  */
 always @(*)
 begin
-	if (bootrom_valid)
+        if (bootrom_valid)
         begin
                 mem_ready = bootrom_ready;
                 mem_rdata = bootrom_rdata;
-	end
-	else if (sram_valid_core)
+        end
+        else if (sram_valid_core)
         begin
                 mem_ready = sram_ready; // SRAM read is ready after 1 cycle latency
                 mem_rdata = SRAM_RDATA;

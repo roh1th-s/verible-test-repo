@@ -99,7 +99,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: chipsalliance/verible-linter-action@main
         with:
-          config_file: 'verible-lint.rules'
+          config_file: '.rules.verible_lint'
           paths: ${{ needs.resolve-files.outputs.files }}
           extensions: |
             .sv

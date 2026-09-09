@@ -13,62 +13,50 @@
 
 
 module o_rts_logic #(
-        parameter              DataWidth = 8,
-        parameter              Depth = 8,
-        localparam             PtrWidth = $clog2(Depth),
-        parameter [PtrWidth:0] Almost_Full_Th = Depth-2
+    parameter               DataWidth      = 8,
+    parameter               Depth          = 8,
+    localparam              PtrWidth       = $clog2(Depth),
+    parameter  [PtrWidth:0] Almost_Full_Th = Depth - 2
 ) (
-        input              i_clk,
-        input              i_rst_n,
-        input [PtrWidth:0] uart_wr_ptr,
-        input [PtrWidth:0] uart_rd_ptr,
-        output reg         o_almost_full
+    input                   i_clk,
+    input                   i_rst_n,
+    input      [PtrWidth:0] uart_wr_ptr,
+    input      [PtrWidth:0] uart_rd_ptr,
+    output reg              o_almost_full
 );
 
-localparam [PtrWidth:0] RD_PTR_MAX = {1'b1, {PtrWidth{1'b1}}};  // e.g., 1111 for Depth=8
-localparam [PtrWidth:0] WR_PTR_WRAP = {1'b0, {PtrWidth{1'b0}}}; // e.g., 0000 for Depth=8
+        localparam [PtrWidth:0] RD_PTR_MAX  = {1'b1, {PtrWidth{1'b1}}};  // e.g., 1111 for Depth=8
+        localparam [PtrWidth:0] WR_PTR_WRAP = {1'b0, {PtrWidth{1'b0}}};  // e.g., 0000 for Depth=8
 
-reg [1:0] counter;
-wire [1:0] next_counter;
+        reg [1:0] counter;
+        wire [1:0] next_counter;
 
-// Detect the wrap-around edge case where rd_ptr is at max and wr_ptr wraps to 0
-wire wrap_condition;
+        // Detect the wrap-around edge case where rd_ptr is at max and wr_ptr wraps to 0
+        wire wrap_condition;
 
-/*
+        /*
  * Wrap counter book-keeping.
  * Tracks how long we sit in the rd_ptr=max/wr_ptr=0 corner case.
  */
-always@(posedge i_clk)
-begin
-        if (!i_rst_n)
-	        counter <= 0;
-        else if (wrap_condition)
-        begin
-	        if (counter < 3)
-	                counter <= next_counter;
+        always @(posedge i_clk) begin
+                if (!i_rst_n) counter <= 0;
+                else if (wrap_condition) begin
+                        if (counter < 3) counter <= next_counter;
+                end else counter <= 0;
         end
-        else
-	        counter <= 0;
-end
 
-/*
+        /*
  * RTS gating combinational logic.
  * Decides whether to deassert o_almost_full based on fill level and wrap window.
  */
-always@(*)
-begin
-        if ((uart_wr_ptr - uart_rd_ptr) >= Almost_Full_Th)
-        begin
-	        if (wrap_condition && counter <= 1)
-	                o_almost_full = 0;
-                else
-	                o_almost_full = 1;
+        always @(*) begin
+                if ((uart_wr_ptr - uart_rd_ptr) >= Almost_Full_Th) begin
+                        if (wrap_condition && counter <= 1) o_almost_full = 0;
+                        else o_almost_full = 1;
+                end else o_almost_full = 0;
         end
-        else
-	        o_almost_full = 0;
-end
 
-assign wrap_condition = (uart_rd_ptr == RD_PTR_MAX) && (uart_wr_ptr == WR_PTR_WRAP);
-assign next_counter = counter + 1'b1;
+        assign wrap_condition = (uart_rd_ptr == RD_PTR_MAX) && (uart_wr_ptr == WR_PTR_WRAP);
+        assign next_counter   = counter + 1'b1;
 
 endmodule

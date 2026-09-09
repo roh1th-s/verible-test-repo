@@ -15,84 +15,69 @@
 // `include "global_defines.v"
 
 module magic_word_observability (
-	input wire clk,
-    	input wire resetn,
+    input wire clk,
+    input wire resetn,
 
-    	// ADDED: Missing Wishbone control signals needed for logic
-    	input wire i_wb_cyc,
-    	input wire i_wb_ctrl_stb,
-    	input wire o_wb_ack,
-    	input wire i_wb_we,
+    // ADDED: Missing Wishbone control signals needed for logic
+    input wire i_wb_cyc,
+    input wire i_wb_ctrl_stb,
+    input wire o_wb_ack,
+    input wire i_wb_we,
 
-    	input wire [31:0] flash_header_data,
-    	output wire flash_magic_word
+    input wire [31:0] flash_header_data,
+    output wire flash_magic_word
 );
 
-localparam FW_MAGIC_WORD = 32'hB007B007;
+        localparam FW_MAGIC_WORD = 32'hB007B007;
 
-reg [31:0] obs_word;
-reg [2:0]  obs_byte_count;
-reg        obs_latched;
-reg        obs_byte_pending;
-reg        o_flash_magic_word;
+        reg [31:0] obs_word;
+        reg [2:0] obs_byte_count;
+        reg obs_latched;
+        reg obs_byte_pending;
+        reg o_flash_magic_word;
 
-// FIX: Now using the ports correctly
-wire obs_write_ack    = i_wb_cyc && i_wb_ctrl_stb && o_wb_ack && i_wb_we;
-wire obs_read_ack     = i_wb_cyc && i_wb_ctrl_stb && o_wb_ack && !i_wb_we;
-wire obs_capture_now  = obs_read_ack && obs_byte_pending && !obs_latched;
+        // FIX: Now using the ports correctly
+        wire obs_write_ack = i_wb_cyc && i_wb_ctrl_stb && o_wb_ack && i_wb_we;
+        wire obs_read_ack = i_wb_cyc && i_wb_ctrl_stb && o_wb_ack && !i_wb_we;
+        wire obs_capture_now = obs_read_ack && obs_byte_pending && !obs_latched;
 
-assign flash_magic_word = o_flash_magic_word;
+        assign flash_magic_word = o_flash_magic_word;
 
-// FIX: Use flash_header_data instead of undeclared o_wb_data
-wire [31:0] obs_word_next = {flash_header_data[7:0], obs_word[31:8]};
+        // FIX: Use flash_header_data instead of undeclared o_wb_data
+        wire [31:0] obs_word_next = {flash_header_data[7:0], obs_word[31:8]};
 
-always @(posedge clk)
-begin
-	if (!resetn)
-	begin
-        	obs_word           <= 32'h0;
-        	obs_byte_count     <= 3'd0;
-        	obs_latched        <= 1'b0;
-        	obs_byte_pending   <= 1'b0;
-        	o_flash_magic_word <= 1'b0;
-    	end
-	else
-	begin
-        	if (obs_write_ack)
-            		obs_byte_pending <= 1'b1;
-        	else if (obs_capture_now)
-            		obs_byte_pending <= 1'b0;
-        	else
-            		obs_byte_pending <= obs_byte_pending;
+        always @(posedge clk) begin
+                if (!resetn) begin
+                        obs_word           <= 32'h0;
+                        obs_byte_count     <= 3'd0;
+                        obs_latched        <= 1'b0;
+                        obs_byte_pending   <= 1'b0;
+                        o_flash_magic_word <= 1'b0;
+                end else begin
+                        if (obs_write_ack) obs_byte_pending <= 1'b1;
+                        else if (obs_capture_now) obs_byte_pending <= 1'b0;
+                        else obs_byte_pending <= obs_byte_pending;
 
-        	if (obs_capture_now)
-		begin
-            		obs_word <= obs_word_next;
-            		if (obs_byte_count == 3'd3)
-			begin
-                		if (obs_word_next == FW_MAGIC_WORD)
-                    			o_flash_magic_word <= 1'b1;
-                		else
-                    			o_flash_magic_word <= 1'b0;
+                        if (obs_capture_now) begin
+                                obs_word <= obs_word_next;
+                                if (obs_byte_count == 3'd3) begin
+                                        if (obs_word_next == FW_MAGIC_WORD) o_flash_magic_word <= 1'b1;
+                                        else o_flash_magic_word <= 1'b0;
 
-                	obs_latched    <= 1'b1;
-                	obs_byte_count <= 3'd0;
-            		end
-	    		else
-			begin
-                		obs_byte_count     <= obs_byte_count + 3'd1;
-                		obs_latched        <= obs_latched;
-                		o_flash_magic_word <= o_flash_magic_word;
-            		end
-        	end
-		else
-		begin
-            		obs_word           <= obs_word;
-            		obs_byte_count     <= obs_byte_count;
-            		obs_latched        <= obs_latched;
-            		o_flash_magic_word <= o_flash_magic_word;
-        	end
-    	end
-end
+                                        obs_latched    <= 1'b1;
+                                        obs_byte_count <= 3'd0;
+                                end else begin
+                                        obs_byte_count <= obs_byte_count + 3'd1;
+                                        obs_latched <= obs_latched;
+                                        o_flash_magic_word <= o_flash_magic_word;
+                                end
+                        end else begin
+                                obs_word           <= obs_word;
+                                obs_byte_count     <= obs_byte_count;
+                                obs_latched        <= obs_latched;
+                                o_flash_magic_word <= o_flash_magic_word;
+                        end
+                end
+        end
 
 endmodule
